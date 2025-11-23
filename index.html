@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Six Solutions — HTML/CSS/JS</title>
+  <meta name="description" content="Converted version of React/Framer page to vanilla HTML, CSS and JavaScript (full animations)." />
+  <style>
+    :root{
+      --bg:#000;
+      --muted:#94a3b8;
+      --emerald:#10b981;
+      --teal:#14b8a6;
+      --glass: rgba(255,255,255,0.03);
+      --card-border: rgba(255,255,255,0.06);
+      --max-w: 1440px;
+      --radius: 24px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);color:#fff}
+    a{color:inherit}
+    .container{max-width:var(--max-w);margin:0 auto;padding:0 2rem}
+
+    /* Progress bar */
+    .progress-wrap{position:fixed;left:0;right:0;top:0;height:3px;z-index:120}
+    .progress{height:100%;width:0%;background:linear-gradient(90deg,var(--emerald),#22c55e,var(--teal));transform-origin:left}
+
+    /* Cursor Glow */
+    .cursor-glow{pointer-events:none;position:fixed;inset:0;z-index:30;transition:background 120ms linear}
+
+    /* Nav */
+    nav{position:fixed;left:0;right:0;top:0;z-index:100;padding:1.25rem 0;transition:backdrop-filter .45s, background .45s, border .45s}
+    nav.transparent{background:transparent}
+    nav.blurred{background:rgba(0,0,0,0.6);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.04)}
+    .brand{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.4rem}
+    .brand .accent{background:linear-gradient(90deg,var(--emerald),#34d399,var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between}
+    .nav-links{display:none;gap:2.5rem;align-items:center}
+    .nav-links button{background:none;border:none;color:#cbd5e1;font-weight:600;letter-spacing:1px;padding:6px 0;cursor:pointer}
+    .nav-links button:hover{color:#fff;transform:translateY(-3px)}
+    .menu-btn{background:transparent;border:0;color:#fff;cursor:pointer}
+
+    /* Mobile menu */
+    .mobile-menu{display:none;padding-top:1rem}
+    .mobile-menu button{display:block;width:100%;text-align:left;padding:.9rem 1rem;border-radius:12px;background:transparent;color:#cbd5e1;border:0}
+
+    /* Hero */
+    .hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .hero-bg{position:absolute;inset:0;z-index:0}
+    .hero-bg .layer{position:absolute;filter:blur(120px);opacity:.14;border-radius:50%}
+    .hero-grid{position:absolute;inset:0;opacity:.12;background-image:linear-gradient(rgba(16,185,129,0.06) 1px, transparent 1px),linear-gradient(90deg, rgba(16,185,129,0.06) 1px, transparent 1px);background-size:100px 100px}
+    .hero-content{position:relative;z-index:10;text-align:center;padding:6rem 1rem}
+    .badge{display:inline-flex;align-items:center;gap:.6rem;padding:.6rem 1rem;border-radius:999px;background:rgba(255,255,255,0.03);border:1px solid rgba(16,185,129,0.08);margin-bottom:2rem}
+    .hero h1{font-weight:800;margin:0;line-height:1;letter-spacing:-1px;font-size:clamp(2rem,7vw,6rem)}
+    .hero h1 .gradient{background:linear-gradient(90deg,var(--emerald),#34d399,var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero p{color:var(--muted);font-size:clamp(1rem,2vw,1.5rem);max-width:60ch;margin:.9rem auto 2rem}
+    .hero .cta{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;gap:.6rem;padding:.9rem 1.6rem;border-radius:999px;border:0;cursor:pointer;font-weight:700}
+    .btn.primary{background:linear-gradient(90deg,var(--emerald),#34d399,var(--teal));color:#001;box-shadow:0 10px 30px rgba(16,185,129,0.12)}
+    .btn.ghost{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);color:#e6eef4}
+
+    /* floating icons */
+    .float-row{display:flex;gap:2.25rem;justify-content:center;margin-top:3rem}
+    .float-card{display:flex;flex-direction:column;align-items:center;gap:.65rem;opacity:0}
+    .float-card .dot{background:rgba(255,255,255,0.03);padding:.6rem;border-radius:12px;border:1px solid rgba(255,255,255,0.06)}
+    .float-card span{color:var(--muted);font-size:.9rem}
+
+    /* Sections */
+    section{padding:6rem 0;position:relative}
+    .section-title{max-width:900px;margin:0 auto 2rem;text-align:center}
+    .eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1rem;border-radius:999px;background:rgba(255,255,255,0.03);border:1px solid rgba(16,185,129,0.08);text-transform:uppercase;font-size:.85rem;color:var(--muted)}
+    .big-title{font-weight:800;font-size:clamp(2rem,5vw,3.4rem);background:linear-gradient(90deg,#fff,#cbd5e1,#94a3b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .lead{color:var(--muted);max-width:60ch;margin:1rem auto}
+
+    /* Services grid */
+    .grid{display:grid;grid-template-columns:repeat(1,1fr);gap:1.25rem}
+    @media(min-width:768px){.nav-links{display:flex}.grid{grid-template-columns:repeat(2,1fr)}.mobile-only{display:none}.nav-inner{gap:2rem}} 
+    @media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}.mobile-menu{display:none}.mobile-only{display:none}}
+
+    .card{position:relative;border-radius:20px;padding:2rem;background:rgba(255,255,255,0.02);border:1px solid var(--card-border);overflow:hidden;transition:transform .45s, box-shadow .45s}
+    .card:hover{transform:translateY(-14px);box-shadow:0 40px 120px rgba(16,185,129,0.06)}
+    .card .icon-wrap{display:inline-flex;padding:1rem;border-radius:12px;background:linear-gradient(90deg,var(--emerald),#34d399);color:#fff}
+    .card h3{margin:.8rem 0 0;font-size:1.4rem}
+    .card p{color:var(--muted);margin-top:.6rem}
+    .card::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--emerald),#34d399);transform:scaleX(0);transform-origin:left;transition:transform .6s}
+    .card:hover::after{transform:scaleX(1)}
+
+    /* About */
+    .about-grid{display:grid;grid-template-columns:1fr;gap:2rem}
+    @media(min-width:1024px){.about-grid{grid-template-columns:1fr 1fr}}
+    .about-card{border-radius:20px;padding:2rem;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.06)}
+    .about-card img{width:100%;height:360px;object-fit:cover;border-radius:12px;margin-bottom:1rem}
+
+    /* Contact grid */
+    .contact-grid{display:grid;grid-template-columns:1fr;gap:1rem}
+    @media(min-width:768px){.contact-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(min-width:1024px){.contact-grid{grid-template-columns:repeat(4,1fr)}}
+    .contact-card{text-align:center;border-radius:16px;padding:1.5rem;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06)}
+    .contact-card h4{margin:0 0 .6rem}
+    .contact-card p{color:var(--muted)}
+
+    footer{padding:3rem 0;color:var(--muted);text-align:center;border-top:1px solid rgba(255,255,255,0.04)}
+
+    /* Animations */
+    @keyframes floatUp{0%{transform:translateY(12px);opacity:0}50%{opacity:1}100%{transform:translateY(0);opacity:1}}
+    .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease, transform .7s ease}
+    .reveal.in{opacity:1;transform:translateY(0)}
+    .simple-rotate:hover{transform:rotate(360deg) scale(1.05);transition:transform .9s}
+
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <nav id="nav" class="transparent">
+    <div class="container nav-inner">
+      <div class="brand" aria-hidden>
+        <span class="accent">Six</span><span>Solutions</span>
+      </div>
+
+      <div class="nav-links" id="navLinks">
+        <button data-target="home">Home</button>
+        <button data-target="services">Services</button>
+        <button data-target="about">About</button>
+        <button data-target="contact">Contact</button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:1rem">
+        <button class="menu-btn mobile-only" id="menuBtn">☰</button>
+      </div>
+    </div>
+
+    <div class="container mobile-menu" id="mobileMenu" style="display:none">
+      <button data-target="home">Home</button>
+      <button data-target="services">Services</button>
+      <button data-target="about">About</button>
+      <button data-target="contact">Contact</button>
+    </div>
+  </nav>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="hero-bg" aria-hidden>
+        <div class="layer" style="top:-10%;left:-20%;width:60%;height:50%;background:rgba(16,185,129,.15);animation:scalePulse 8s ease-in-out infinite;"></div>
+        <div class="layer" style="bottom:-10%;right:-20%;width:60%;height:50%;background:rgba(20,184,166,.12);animation:scalePulse 8s ease-in-out infinite;"></div>
+        <div class="hero-grid"></div>
+      </div>
+
+      <div class="hero-content container">
+        <div class="badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2v20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Premium Web Solutions</span></div>
+        <h1 class="reveal"><span>Creative Web Design</span><br/><span class="gradient">Solutions</span></h1>
+        <p class="reveal">We create stunning websites that drive business growth</p>
+        <div class="cta reveal">
+          <button class="btn primary" id="getStarted">Get Started →</button>
+          <button class="btn ghost" id="viewServices">View Services</button>
+        </div>
+
+        <div class="float-row" aria-hidden>
+          <div class="float-card" style="animation:floatUp .9s ease forwards .2s"><div class="dot">🌐</div><span>Global Reach</span></div>
+          <div class="float-card" style="animation:floatUp .9s ease forwards .35s"><div class="dot">🏆</div><span>Award Winning</span></div>
+          <div class="float-card" style="animation:floatUp .9s ease forwards .5s"><div class="dot">⚡</div><span>Fast Delivery</span></div>
+        </div>
+
+        <div style="height:140px"></div>
+
+        <div style="position:absolute;left:50%;transform:translateX(-50%);bottom:40px">
+          <div style="width:32px;height:56px;border-radius:999px;border:2px solid rgba(16,185,129,0.25);display:flex;align-items:flex-start;justify-content:center;padding:8px"><div style="width:6px;height:6px;border-radius:999px;background:var(--emerald);animation:pulseDot 2s infinite"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="container">
+        <div class="section-title">
+          <div class="eyebrow">What We Offer</div>
+          <h2 class="big-title">Our Services</h2>
+          <p class="lead">We offer a wide range of web design and development services</p>
+        </div>
+
+        <div class="grid" id="servicesGrid">
+          <!-- service cards inserted by JS -->
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container">
+        <div class="about-grid">
+          <div>
+            <div class="eyebrow" style="margin-bottom:1rem">About Us</div>
+            <h3 class="big-title">Learn More About Six Solutions</h3>
+
+            <div class="about-card" style="margin-top:1.25rem">
+              <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=60" alt="Team"/>
+              <h4>Who We Are</h4>
+              <p style="color:var(--muted)">Six Solutions is a premier web design studio based in Sholinganallur, OMR, Chennai. We specialize in creating beautiful, functional websites that help businesses grow and succeed online.</p>
+            </div>
+
+            <div class="about-card" style="margin-top:1rem">
+              <h4>Our Mission</h4>
+              <p style="color:var(--muted)">Our mission is to help businesses establish a strong online presence through innovative web design and development services. We are committed to delivering exceptional results that exceed our clients' expectations.</p>
+            </div>
+          </div>
+
+          <div>
+            <div class="about-card">
+              <h3 class="big-title">Why Choose Us</h3>
+              <div style="margin-top:1rem;display:grid;gap:1rem">
+                <div style="display:flex;gap:1rem;align-items:flex-start">
+                  <div style="width:56px;height:56px;border-radius:12px;background:linear-gradient(90deg,var(--emerald),var(--teal));display:flex;align-items:center;justify-content:center">✓</div>
+                  <p style="margin:0;color:var(--muted)">Experienced team of designers and developers</p>
+                </div>
+
+                <div style="display:flex;gap:1rem;align-items:flex-start">
+                  <div style="width:56px;height:56px;border-radius:12px;background:linear-gradient(90deg,var(--emerald),var(--teal));display:flex;align-items:center;justify-content:center">✓</div>
+                  <p style="margin:0;color:var(--muted)">Custom solutions tailored to your specific needs</p>
+                </div>
+
+                <div style="display:flex;gap:1rem;align-items:flex-start">
+                  <div style="width:56px;height:56px;border-radius:12px;background:linear-gradient(90deg,var(--emerald),var(--teal));display:flex;align-items:center;justify-content:center">✓</div>
+                  <p style="margin:0;color:var(--muted)">Affordable pricing with excellent value</p>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <div style="text-align:center;margin-bottom:2rem">
+          <div class="eyebrow">Get In Touch</div>
+          <h2 class="big-title">Contact Us</h2>
+          <p class="lead">Get in touch with us for your web design needs</p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-card">
+            <div style="font-size:22px;margin-bottom:.6rem">📍</div>
+            <h4>Location</h4>
+            <p>Sholinganallur, OMR, Chennai</p>
+          </div>
+
+          <div class="contact-card">
+            <div style="font-size:22px;margin-bottom:.6rem">📞</div>
+            <h4>Phone</h4>
+            <p>+91 7200176934</p>
+          </div>
+
+          <div class="contact-card">
+            <div style="font-size:22px;margin-bottom:.6rem">✉️</div>
+            <h4>Email</h4>
+            <p>siddarthatm6@gmail.com</p>
+          </div>
+
+          <div class="contact-card">
+            <div style="font-size:22px;margin-bottom:.6rem">⏰</div>
+            <h4>Working Hours</h4>
+            <p>Monday - Friday: 6:00 PM - 11:00 PM</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">© 2024 <strong style="color:var(--emerald)">Six Solutions</strong>. All rights reserved.</div>
+  </footer>
+
+  <script>
+    // Data (converted from original React arrays)
+    const services = [
+      {icon:'🎨', title:'Web Design', description:'Custom website designs that are visually appealing and user-friendly.'},
+      {icon:'📱', title:'Responsive Design', description:'Websites that look great on all devices - desktop, tablet, and mobile.'},
+      {icon:'🛒', title:'E-Commerce', description:'Online stores that drive sales and provide a seamless shopping experience.'},
+      {icon:'🔎', title:'SEO', description:"Search engine optimization to improve your website's visibility."},
+      {icon:'✨', title:'Branding', description:'Logo design and brand identity development for your business.'},
+      {icon:'🖥️', title:'Web Hosting', description:'Reliable hosting solutions for your website with excellent support.'}
+    ];
+
+    // Populate services grid
+    const grid = document.getElementById('servicesGrid');
+    services.forEach((s, i) =>{
+      const div = document.createElement('div');
+      div.className = 'card reveal';
+      div.style.transitionDelay = (i*0.08)+'s';
+      div.innerHTML = `
+        <div style=\"display:flex;align-items:center;gap:1rem\"> 
+          <div class=\"icon-wrap simple-rotate\">${s.icon}</div>
+          <div>
+            <h3>${s.title}</h3>
+            <p>${s.description}</p>
+          </div>
+        </div>
+      `;
+      grid.appendChild(div);
+    });
+
+    // Scroll progress
+    const progress = document.getElementById('progress');
+    window.addEventListener('scroll', ()=>{
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = (window.scrollY / total) * 100;
+      progress.style.width = pct + '%';
+
+      // Nav background toggle
+      const nav = document.getElementById('nav');
+      if(window.scrollY > 60) nav.classList.add('blurred'), nav.classList.remove('transparent');
+      else nav.classList.remove('blurred'), nav.classList.add('transparent');
+    });
+
+    // Cursor glow follow
+    const cursorGlow = document.getElementById('cursorGlow');
+    window.addEventListener('mousemove', (e)=>{
+      const x = e.clientX; const y = e.clientY;
+      cursorGlow.style.background = `radial-gradient(600px at ${x}px ${y}px, rgba(16,185,129,0.08), transparent 60%)`;
+    });
+
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    let menuOpen = false;
+    menuBtn && menuBtn.addEventListener('click', ()=>{
+      menuOpen = !menuOpen; mobileMenu.style.display = menuOpen ? 'block' : 'none'; menuBtn.textContent = menuOpen ? '✕' : '☰';
+    });
+
+    // Smooth scroll for nav buttons
+    function scrollToId(id){
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.scrollIntoView({behavior:'smooth',block:'start'});
+      // close mobile menu
+      if(menuOpen){ menuOpen=false; mobileMenu.style.display='none'; menuBtn.textContent='☰'; }
+    }
+    document.querySelectorAll('[data-target]').forEach(b=>b.addEventListener('click', e=>{scrollToId(e.currentTarget.dataset.target)}));
+    document.getElementById('getStarted').addEventListener('click', ()=>scrollToId('contact'));
+    document.getElementById('viewServices').addEventListener('click', ()=>scrollToId('services'));
+
+    // IntersectionObserver for reveal animations
+    const reveals = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(ent=>{
+        if(ent.isIntersecting){ ent.target.classList.add('in'); io.unobserve(ent.target);} 
+      });
+    },{threshold:0.12});
+    reveals.forEach(r=>io.observe(r));
+
+    // small helper animations
+    (function floatingIcons(){
+      const items = document.querySelectorAll('.float-card');
+      items.forEach((it, idx)=>{ setTimeout(()=>{ it.style.opacity=1; it.style.transform='translateY(0)'; }, 200 + idx*140)});
+    })();
+
+    // add reveal observer for cards created dynamically
+    const dynamicCards = document.querySelectorAll('#servicesGrid .card');
+    dynamicCards.forEach(c=>io.observe(c));
+
+    // tiny keyframes injection
+    const style = document.createElement('style'); style.innerHTML = `@keyframes scalePulse{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}@keyframes pulseDot{0%{opacity:0}50%{opacity:1}100%{opacity:0}}`; document.head.appendChild(style);
+
+  </script>
+</body>
+</html>
